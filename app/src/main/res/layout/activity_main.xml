@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -60,7 +59,6 @@
 
         </LinearLayout>
 
-
         <!-- CONTENT -->
         <LinearLayout
             android:layout_width="match_parent"
@@ -85,7 +83,6 @@
                 android:textSize="15sp"
                 android:layout_marginTop="4dp"
                 android:layout_marginBottom="20dp" />
-
 
             <!-- SMALL INFO CARD -->
             <LinearLayout
@@ -134,7 +131,6 @@
 
             </LinearLayout>
 
-
             <!-- SECTION TITLE -->
             <TextView
                 android:layout_width="wrap_content"
@@ -144,7 +140,6 @@
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:layout_marginBottom="14dp" />
-
 
             <!-- GRADE CALCULATOR CARD -->
             <LinearLayout
@@ -218,7 +213,6 @@
 
             </LinearLayout>
 
-
             <!-- STUDY PLANNER CARD -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -227,7 +221,7 @@
                 android:background="@drawable/dashboard_card"
                 android:elevation="6dp"
                 android:padding="22dp"
-                android:layout_marginBottom="20dp">
+                android:layout_marginBottom="18dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -291,6 +285,50 @@
 
             </LinearLayout>
 
+            <!-- STUDY REMINDER CARD -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="@drawable/dashboard_card"
+                android:elevation="6dp"
+                android:padding="22dp"
+                android:layout_marginBottom="20dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="🔔"
+                    android:textSize="28sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Study Reminder"
+                    android:textColor="#2B2232"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:layout_marginTop="10dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Get a reminder to stay focused and keep your study goals on track."
+                    android:textColor="#615A67"
+                    android:textSize="14sp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginBottom="18dp" />
+
+                <Button
+                    android:id="@+id/btnStudyReminder"
+                    android:layout_width="match_parent"
+                    android:layout_height="52dp"
+                    android:text="SEND STUDY REMINDER"
+                    android:textStyle="bold"
+                    android:textColor="#FFFFFF"
+                    android:backgroundTint="#8B65C5" />
+
+            </LinearLayout>
 
             <!-- STUDY TIP -->
             <LinearLayout
@@ -319,6 +357,7 @@
 
             </LinearLayout>
 
+            <!-- FOOTER -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
