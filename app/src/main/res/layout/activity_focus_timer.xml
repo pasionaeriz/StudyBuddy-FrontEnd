@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/sb_background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Focus Timer"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="@color/sb_text" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Focus on one task at a time."
+            android:textSize="14sp"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btnFocusMode"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Focus - 25 minutes"
+            android:textAllCaps="false"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/sb_primary" />
+
+        <Button
+            android:id="@+id/btnShort"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Short Break - 5 minutes"
+            android:textAllCaps="false"
+            android:textColor="@color/sb_text"
+            android:backgroundTint="@color/sb_lavender"
+            android:layout_marginTop="8dp" />
+
+        <Button
+            android:id="@+id/btnLong"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="Long Break - 15 minutes"
+            android:textAllCaps="false"
+            android:textColor="@color/sb_text"
+            android:backgroundTint="@color/sb_lavender"
+            android:layout_marginTop="8dp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/dashboard_card"
+            android:padding="24dp"
+            android:gravity="center"
+            android:layout_marginTop="24dp"
+            android:layout_marginBottom="24dp">
+
+            <TextView
+                android:id="@+id/tvMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Focus"
+                android:textSize="22sp"
+                android:textColor="@color/sb_primary"
+                android:textStyle="bold"
+                android:gravity="center" />
+
+            <TextView
+                android:id="@+id/tvTimer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="25:00"
+                android:textSize="64sp"
+                android:textStyle="bold"
+                android:textColor="@color/sb_text"
+                android:gravity="center"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="20dp" />
+
+            <Button
+                android:id="@+id/btnStart"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Start / Resume"
+                android:textAllCaps="false"
+                android:backgroundTint="@color/sb_primary"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/btnPause"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Pause"
+                android:textAllCaps="false"
+                android:backgroundTint="@color/sb_purple"
+                android:textColor="@color/sb_text"
+                android:layout_marginTop="8dp" />
+
+            <Button
+                android:id="@+id/btnReset"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Reset"
+                android:textAllCaps="false"
+                android:backgroundTint="@color/sb_lavender"
+                android:textColor="@color/sb_text"
+                android:layout_marginTop="8dp" />
+
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvSessions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/dashboard_soft_card"
+            android:padding="18dp"
+            android:text="Today's focus time: 0 minutes"
+            android:textSize="17sp"
+            android:textColor="@color/sb_text"
+            android:gravity="center" />
+
+    </LinearLayout>
+
+</ScrollView>

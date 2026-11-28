@@ -1,530 +1,654 @@
 package com.example.studybuddy
 
-import android.app.Activity
-import android.graphics.Color
-import android.graphics.Typeface
+import android.app.AlertDialog
 import android.os.Bundle
 import android.text.InputType
-import android.view.Gravity
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
+import android.widget.*
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.math.abs
 
-class GradeCalculatorActivity : Activity() {
+class GradeCalculatorActivity : BaseActivity() {
 
-    private lateinit var activityContainer: LinearLayout
-    private lateinit var quizContainer: LinearLayout
+    private lateinit var activities: LinearLayout
+    private lateinit var quizzes: LinearLayout
+    private lateinit var history: LinearLayout
 
-    private var activityCount = 0
-    private var quizCount = 0
+    private lateinit var subject: EditText
+    private lateinit var weightActivity: EditText
+    private lateinit var weightQuiz: EditText
+    private lateinit var weightExam: EditText
+
+    private lateinit var examScore: EditText
+    private lateinit var examTotal: EditText
+
+    private lateinit var result: TextView
+
+    private var editing: JSONObject? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
 
-        setContentView(R.layout.activity_grade_calculator)
+        heading(
+            "Grade Calculator",
+            "Track your academic performance."
+        )
 
-        activityContainer =
-            findViewById(R.id.activityContainer)
+        val overview = card("Overall average")
 
-        quizContainer =
-            findViewById(R.id.quizContainer)
+        val average = storage.averageGrade()
 
-        val btnAddActivity =
-            findViewById<Button>(R.id.btnAddActivity)
-
-        val btnAddQuiz =
-            findViewById<Button>(R.id.btnAddQuiz)
-
-        val examScore =
-            findViewById<EditText>(R.id.etExamScore)
-
-        val examTotal =
-            findViewById<EditText>(R.id.etExamTotal)
-
-        val btnCalculate =
-            findViewById<Button>(R.id.btnCalculate)
-
-        val resultText =
-            findViewById<TextView>(R.id.tvResult)
-
-
-        // Create the first Activity and Quiz automatically
-        addActivityField()
-        addQuizField()
-
-
-        // =========================
-        // ADD ACTIVITY
-        // =========================
-
-        btnAddActivity.setOnClickListener {
-
-            addActivityField()
-        }
-
-
-        // =========================
-        // ADD QUIZ
-        // =========================
-
-        btnAddQuiz.setOnClickListener {
-
-            addQuizField()
-        }
-
-
-        // =========================
-        // CALCULATE
-        // =========================
-
-        btnCalculate.setOnClickListener {
-
-            val activityPercentages =
-                getPercentages(activityContainer)
-
-            val quizPercentages =
-                getPercentages(quizContainer)
-
-            val examScoreValue =
-                examScore.text
-                    .toString()
-                    .toDoubleOrNull()
-
-            val examTotalValue =
-                examTotal.text
-                    .toString()
-                    .toDoubleOrNull()
-
-
-            // Check if Activities or Quizzes are incomplete
-            if (
-                activityPercentages == null ||
-                quizPercentages == null
-            ) {
-
-                resultText.text =
-                    "Please complete all Activity and Quiz fields."
-
-                return@setOnClickListener
-            }
-
-
-            // Check Exam fields
-            if (
-                examScoreValue == null ||
-                examTotalValue == null
-            ) {
-
-                resultText.text =
-                    "Please enter the Exam score and total score."
-
-                return@setOnClickListener
-            }
-
-
-            // Total score cannot be zero or negative
-            if (examTotalValue <= 0) {
-
-                resultText.text =
-                    "Exam total score must be greater than 0."
-
-                return@setOnClickListener
-            }
-
-
-            // Score cannot be negative
-            if (examScoreValue < 0) {
-
-                resultText.text =
-                    "Exam score cannot be negative."
-
-                return@setOnClickListener
-            }
-
-
-            // Score cannot be higher than total
-            if (examScoreValue > examTotalValue) {
-
-                resultText.text =
-                    "Exam score cannot be higher than the total score."
-
-                return@setOnClickListener
-            }
-
-
-            // =========================
-            // CATEGORY AVERAGES
-            // =========================
-
-            val activityAverage =
-                activityPercentages.average()
-
-            val quizAverage =
-                quizPercentages.average()
-
-            val examPercentage =
-                (examScoreValue / examTotalValue) * 100
-
-
-            // =========================
-            // FINAL GRADE
-            // =========================
-
-            val finalPercentage =
-                (
-                        activityAverage +
-                                quizAverage +
-                                examPercentage
-                        ) / 3
-
-
-            // Philippine-style equivalent grade
-            val equivalentGrade =
-                getEquivalentGrade(finalPercentage)
-
-
-            val remarks =
-                if (finalPercentage >= 75) {
-                    "PASSED"
+        add(
+            overview,
+            label(
+                if (average == null) {
+                    "No grades yet"
                 } else {
-                    "FAILED"
-                }
+                    "%.2f%%".format(average)
+                },
+                28f,
+                true,
+                theme.readableAccent
+            )
+        )
 
+        add(content, overview)
 
-            // =========================
-            // DISPLAY RESULT
-            // =========================
+        val details = card("Subject information")
 
-            resultText.text =
-                """
-                GRADE RESULT
-                
-                Activity Average: %.2f%%
-                Quiz Average: %.2f%%
-                Exam: %.2f%%
-                
-                Final Percentage: %.2f%%
-                Equivalent Grade: %s
-                Remarks: %s
-                """.trimIndent().format(
-                    activityAverage,
-                    quizAverage,
-                    examPercentage,
-                    finalPercentage,
-                    equivalentGrade,
-                    remarks
-                )
+        subject = input(
+            details,
+            "Subject name"
+        )
+
+        add(
+            details,
+            label(
+                "Category weights (%)",
+                16f,
+                true
+            )
+        )
+
+        weightActivity = number(
+            details,
+            "Activity weight",
+            "33.33"
+        )
+
+        weightQuiz = number(
+            details,
+            "Quiz weight",
+            "33.33"
+        )
+
+        weightExam = number(
+            details,
+            "Exam weight",
+            "33.34"
+        )
+
+        add(content, details)
+
+        val activityCard = card("Activities")
+
+        activities = LinearLayout(this)
+        activities.orientation = LinearLayout.VERTICAL
+
+        add(activityCard, activities)
+
+        addScore(activities)
+
+        button(
+            activityCard,
+            "+ Add activity",
+            true
+        ) {
+            addScore(activities)
         }
-    }
 
+        add(content, activityCard)
 
-    // ==========================================================
-    // ADD ACTIVITY FIELD
-    // ==========================================================
+        val quizCard = card("Quizzes")
 
-    private fun addActivityField() {
+        quizzes = LinearLayout(this)
+        quizzes.orientation = LinearLayout.VERTICAL
 
-        activityCount++
+        add(quizCard, quizzes)
 
-        val group =
-            createScoreField(
-                "Activity $activityCount"
-            )
+        addScore(quizzes)
 
-        activityContainer.addView(group)
-    }
+        button(
+            quizCard,
+            "+ Add quiz",
+            true
+        ) {
+            addScore(quizzes)
+        }
 
+        add(content, quizCard)
 
-    // ==========================================================
-    // ADD QUIZ FIELD
-    // ==========================================================
+        val examCard = card("Exam")
 
-    private fun addQuizField() {
+        examScore = number(examCard, "Exam score")
 
-        quizCount++
+        examTotal = number(examCard, "Total score")
 
-        val group =
-            createScoreField(
-                "Quiz $quizCount"
-            )
+        add(content, examCard)
 
-        quizContainer.addView(group)
-    }
+        val resultCard = card("Grade result")
 
-
-    // ==========================================================
-    // CREATE SCORE / TOTAL SCORE FIELD
-    // ==========================================================
-
-    private fun createScoreField(
-        title: String
-    ): LinearLayout {
-
-        // Main group
-        val group =
-            LinearLayout(this)
-
-        group.orientation =
-            LinearLayout.VERTICAL
-
-        group.setPadding(
-            dp(15),
-            dp(12),
-            dp(15),
-            dp(12)
+        result = label(
+            "Enter your scores to calculate your grade.",
+            16f
         )
 
+        button(resultCard, "Calculate grade") {
+            calculate(false)
+        }
 
-        // Title
-        val titleText =
-            TextView(this)
+        add(resultCard, result)
 
-        titleText.text =
-            title
+        button(resultCard, "Save grade") {
+            calculate(true)
+        }
 
-        titleText.textSize =
-            17f
+        button(resultCard, "New calculation", true) {
 
-        titleText.setTextColor(
-            Color.BLACK
+            editing = null
+
+            subject.text.clear()
+            examScore.text.clear()
+            examTotal.text.clear()
+
+            weightActivity.setText("33.33")
+            weightQuiz.setText("33.33")
+            weightExam.setText("33.34")
+
+            activities.removeAllViews()
+            quizzes.removeAllViews()
+
+            addScore(activities)
+            addScore(quizzes)
+
+            result.text = "Ready for a new calculation."
+        }
+
+        add(content, resultCard)
+
+        add(
+            content,
+            label("Saved grades", 22f, true)
         )
 
-        titleText.setTypeface(
-            null,
-            Typeface.BOLD
+        history = LinearLayout(this)
+
+        history.orientation = LinearLayout.VERTICAL
+
+        add(content, history)
+
+        showGrades()
+
+        AnimationHelper.enter(
+            content,
+            theme.animations
+        )
+    }
+
+    private fun number(
+        parent: LinearLayout,
+        hint: String,
+        value: String = ""
+    ): EditText {
+
+        val field = input(
+            parent,
+            hint,
+            value
         )
 
-
-        group.addView(titleText)
-
-
-        // Horizontal row
-        val scoreRow =
-            LinearLayout(this)
-
-        scoreRow.orientation =
-            LinearLayout.HORIZONTAL
-
-        scoreRow.gravity =
-            Gravity.CENTER_VERTICAL
-
-
-        // =========================
-        // SCORE INPUT
-        // =========================
-
-        val scoreInput =
-            EditText(this)
-
-        scoreInput.hint =
-            "Score"
-
-        scoreInput.inputType =
+        field.inputType =
             InputType.TYPE_CLASS_NUMBER or
                     InputType.TYPE_NUMBER_FLAG_DECIMAL
 
-        scoreInput.layoutParams =
-            LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-
-        scoreInput.setPadding(
-            dp(10),
-            dp(10),
-            dp(10),
-            dp(10)
-        )
-
-
-        // =========================
-        // TOTAL SCORE INPUT
-        // =========================
-
-        val totalInput =
-            EditText(this)
-
-        totalInput.hint =
-            "Total Score"
-
-        totalInput.inputType =
-            InputType.TYPE_CLASS_NUMBER or
-                    InputType.TYPE_NUMBER_FLAG_DECIMAL
-
-        totalInput.layoutParams =
-            LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1f
-            )
-
-        totalInput.setPadding(
-            dp(10),
-            dp(10),
-            dp(10),
-            dp(10)
-        )
-
-
-        scoreRow.addView(scoreInput)
-        scoreRow.addView(totalInput)
-
-        group.addView(scoreRow)
-
-        return group
+        return field
     }
 
+    private fun addScore(
+        parent: LinearLayout,
+        score: String = "",
+        total: String = ""
+    ) {
 
-    // ==========================================================
-    // GET PERCENTAGES
-    // ===   z=======================================================
+        val group = LinearLayout(this)
 
-    private fun getPercentages(
+        group.orientation = LinearLayout.VERTICAL
+
+        val scoreInput = number(
+            group,
+            "Score",
+            score
+        )
+
+        val totalInput = number(
+            group,
+            "Total score",
+            total
+        )
+
+        group.tag = arrayOf(
+            scoreInput,
+            totalInput
+        )
+
+        button(group, "Remove score", true) {
+
+            if (parent.childCount > 1) {
+                parent.removeView(group)
+            } else {
+                toast("Keep at least one score field")
+            }
+        }
+
+        add(parent, group)
+    }
+
+    private fun value(field: EditText): Double? {
+
+        return field.text.toString()
+            .toDoubleOrNull()
+            ?.takeIf { it.isFinite() }
+    }
+
+    private fun percentage(
+        score: Double?,
+        total: Double?
+    ): Double? {
+
+        if (
+            score == null ||
+            total == null ||
+            total <= 0 ||
+            score < 0 ||
+            score > total
+        ) {
+            return null
+        }
+
+        return score / total * 100
+    }
+
+    private fun scores(
         container: LinearLayout
-    ): List<Double>? {
+    ): JSONArray? {
 
-        val percentages =
-            mutableListOf<Double>()
+        val array = JSONArray()
 
+        for (i in 0 until container.childCount) {
 
-        for (
-        i in 0 until container.childCount
+            val group = container.getChildAt(i)
+
+            val fields = group.tag as Array<*>
+
+            val score = value(fields[0] as EditText)
+
+            val total = value(fields[1] as EditText)
+
+            if (percentage(score, total) == null) {
+                return null
+            }
+
+            array.put(
+                JSONObject()
+                    .put("score", score)
+                    .put("total", total)
+            )
+        }
+
+        return array
+    }
+
+    private fun average(array: JSONArray): Double {
+
+        var total = 0.0
+
+        for (i in 0 until array.length()) {
+
+            val score = array.getJSONObject(i)
+
+            total += score.getDouble("score") /
+                    score.getDouble("total") * 100
+        }
+
+        return total / array.length()
+    }
+
+    private fun calculate(save: Boolean) {
+
+        val aw = value(weightActivity)
+        val qw = value(weightQuiz)
+        val ew = value(weightExam)
+
+        if (
+            aw == null ||
+            qw == null ||
+            ew == null ||
+            aw !in 0.0..100.0 ||
+            qw !in 0.0..100.0 ||
+            ew !in 0.0..100.0 ||
+            abs(aw + qw + ew - 100) > 0.001
         ) {
 
-            val group =
-                container.getChildAt(i)
-                        as LinearLayout
+            result.text = "Grade weights must total 100%."
 
-
-            val scoreRow =
-                group.getChildAt(1)
-                        as LinearLayout
-
-
-            val scoreInput =
-                scoreRow.getChildAt(0)
-                        as EditText
-
-
-            val totalInput =
-                scoreRow.getChildAt(1)
-                        as EditText
-
-
-            val score =
-                scoreInput.text
-                    .toString()
-                    .toDoubleOrNull()
-
-
-            val total =
-                totalInput.text
-                    .toString()
-                    .toDoubleOrNull()
-
-
-            // Missing values
-            if (
-                score == null ||
-                total == null
-            ) {
-
-                return null
-            }
-
-
-            // Invalid total
-            if (total <= 0) {
-
-                return null
-            }
-
-
-            // Negative score
-            if (score < 0) {
-
-                return null
-            }
-
-
-            // Score cannot exceed total
-            if (score > total) {
-
-                return null
-            }
-
-
-            // Convert to percentage
-            val percentage =
-                (score / total) * 100
-
-
-            percentages.add(
-                percentage
-            )
+            return
         }
 
+        val activityScores = scores(activities)
 
-        return percentages
+        val quizScores = scores(quizzes)
+
+        val exam = percentage(
+            value(examScore),
+            value(examTotal)
+        )
+
+        if (
+            activityScores == null ||
+            quizScores == null ||
+            exam == null
+        ) {
+
+            result.text =
+                "Enter valid scores and totals for every category."
+
+            return
+        }
+
+        val activityAverage = average(activityScores)
+
+        val quizAverage = average(quizScores)
+
+        val grade = (
+                activityAverage * aw +
+                        quizAverage * qw +
+                        exam * ew
+                ) / 100
+
+        val equivalent = equivalentGrade(grade)
+
+        val remarks = if (grade >= 75) {
+            "PASSED"
+        } else {
+            "FAILED"
+        }
+
+        result.text = """
+            Activity: %.2f%%
+            Quiz: %.2f%%
+            Exam: %.2f%%
+
+            Final Grade: %.2f%%
+            Equivalent: %s
+            Remarks: %s
+        """.trimIndent().format(
+            activityAverage,
+            quizAverage,
+            exam,
+            grade,
+            equivalent,
+            remarks
+        )
+
+        AnimationHelper.fade(
+            result,
+            theme.animations
+        )
+
+        if (!save) return
+
+        val name = subject.text.toString().trim()
+
+        if (name.isEmpty()) {
+
+            subject.error = "Enter subject name"
+
+            return
+        }
+
+        val records = storage.load("grades")
+
+        val old = editing
+
+        val record = JSONObject()
+
+        record.put(
+            "id",
+            old?.optString("id")
+                ?.ifEmpty { storage.newId() }
+                ?: storage.newId()
+        )
+
+        record.put("subject", name)
+        record.put("grade", grade)
+        record.put("equivalent", equivalent)
+
+        record.put("activity", activityAverage)
+        record.put("quiz", quizAverage)
+        record.put("exam", exam)
+
+        record.put("activityWeight", aw)
+        record.put("quizWeight", qw)
+        record.put("examWeight", ew)
+
+        record.put("activityScores", activityScores)
+        record.put("quizScores", quizScores)
+
+        record.put("examScore", value(examScore))
+        record.put("examTotal", value(examTotal))
+
+        record.put("date", storage.today())
+
+        if (old != null) {
+
+            val index = records.indexOfFirst {
+                it.optString("id") == old.optString("id") &&
+                        it.toString() == old.toString()
+            }
+
+            if (index >= 0) {
+                records.removeAt(index)
+            }
+        }
+
+        records.add(record)
+
+        storage.save("grades", records)
+
+        editing = record
+
+        showGrades()
+
+        toast("Grade saved")
     }
 
-
-    // ==========================================================
-    // PHILIPPINE-STYLE COLLEGE GRADE
-    // ==========================================================
-
-    private fun getEquivalentGrade(
-        percentage: Double
-    ): String {
+    private fun equivalentGrade(grade: Double): String {
 
         return when {
 
-            percentage >= 97 ->
-                "1.00"
+            grade >= 97 -> "1.00"
+            grade >= 94 -> "1.25"
+            grade >= 91 -> "1.50"
+            grade >= 88 -> "1.75"
+            grade >= 85 -> "2.00"
+            grade >= 82 -> "2.25"
+            grade >= 79 -> "2.50"
+            grade >= 76 -> "2.75"
+            grade >= 75 -> "3.00"
 
-            percentage >= 94 ->
-                "1.25"
-
-            percentage >= 91 ->
-                "1.50"
-
-            percentage >= 88 ->
-                "1.75"
-
-            percentage >= 85 ->
-                "2.00"
-
-            percentage >= 82 ->
-                "2.25"
-
-            percentage >= 79 ->
-                "2.50"
-
-            percentage >= 76 ->
-                "2.75"
-
-            percentage >= 75 ->
-                "3.00"
-
-            else ->
-                "5.00"
+            else -> "5.00"
         }
     }
 
+    private fun showGrades() {
 
-    // ==========================================================
-    // DP CONVERTER
-    // ==========================================================
+        history.removeAllViews()
 
-    private fun dp(
-        value: Int
-    ): Int {
+        val records = storage.load("grades")
 
-        return (
-                value *
-                        resources.displayMetrics.density
-                ).toInt()
+        if (records.isEmpty()) {
+
+            add(
+                history,
+                label(
+                    "No saved grades yet.",
+                    14f,
+                    false,
+                    theme.secondary
+                )
+            )
+        }
+
+        for (record in records.asReversed()) {
+
+            val card = card(
+                record.optString("subject")
+            )
+
+            val grade = record.optDouble("grade", 0.0)
+
+            add(
+                card,
+                label(
+                    "%.2f%%".format(grade),
+                    26f,
+                    true,
+                    theme.readableAccent
+                )
+            )
+
+            progressBar(
+                card,
+                100,
+                grade.toInt()
+            )
+
+            add(
+                card,
+                label(
+                    "Equivalent grade: " +
+                            record.optString("equivalent"),
+                    14f
+                )
+            )
+
+            add(
+                card,
+                label(
+                    record.optString("date"),
+                    12f,
+                    false,
+                    theme.secondary
+                )
+            )
+
+            button(card, "Edit grade", true) {
+
+                editing = record
+
+                subject.setText(
+                    record.optString("subject")
+                )
+
+                weightActivity.setText(
+                    record.optString("activityWeight", "33.33")
+                )
+
+                weightQuiz.setText(
+                    record.optString("quizWeight", "33.33")
+                )
+
+                weightExam.setText(
+                    record.optString("examWeight", "33.34")
+                )
+
+                restoreScores(
+                    activities,
+                    record.optJSONArray("activityScores")
+                )
+
+                restoreScores(
+                    quizzes,
+                    record.optJSONArray("quizScores")
+                )
+
+                examScore.setText(
+                    record.optString("examScore", "")
+                )
+
+                examTotal.setText(
+                    record.optString("examTotal", "")
+                )
+
+                result.text = "Editing saved grade"
+
+                findViewById<ScrollView>(
+                    R.id.simpleRoot
+                ).smoothScrollTo(0, 0)
+
+                toast("Edit scores and save again")
+            }
+
+            button(card, "Delete record", true) {
+
+                AlertDialog.Builder(this)
+
+                    .setTitle("Delete grade?")
+
+                    .setNegativeButton("Cancel", null)
+
+                    .setPositiveButton("Delete") { _, _ ->
+
+                        records.remove(record)
+
+                        storage.save("grades", records)
+
+                        editing = null
+
+                        showGrades()
+                    }
+
+                    .show()
+            }
+
+            add(history, card)
+        }
+    }
+
+    private fun restoreScores(
+        parent: LinearLayout,
+        array: JSONArray?
+    ) {
+
+        parent.removeAllViews()
+
+        if (array == null || array.length() == 0) {
+
+            addScore(parent)
+
+            return
+        }
+
+        for (i in 0 until array.length()) {
+
+            val item = array.getJSONObject(i)
+
+            addScore(
+                parent,
+                item.optString("score"),
+                item.optString("total")
+            )
+        }
     }
 }

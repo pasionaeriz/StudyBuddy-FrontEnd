@@ -1,51 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
 
-<LinearLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="30dp">
+    android:background="@color/sb_background"
+    android:fillViewport="true">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="STUDY TIME PLANNER"
-        android:textStyle="bold"
-        android:textSize="26sp"
-        android:textColor="#000000"
-        android:gravity="center"
-        android:layout_marginBottom="30dp" />
+        android:orientation="vertical"
+        android:padding="24dp">
 
-    <EditText
-        android:id="@+id/etSubjects"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Number of Subjects"
-        android:inputType="number" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Study Planner"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="@color/sb_text" />
 
-    <EditText
-        android:id="@+id/etHours"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:hint="Available Study Hours"
-        android:inputType="numberDecimal" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Organize your tasks and study schedule."
+            android:textSize="14sp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="24dp" />
 
-    <Button
-        android:id="@+id/btnCreatePlan"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Create Plan"
-        android:layout_marginTop="20dp" />
+        <Button
+            android:id="@+id/btnAddTask"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="+ Add Task"
+            android:textAllCaps="false"
+            android:backgroundTint="@color/sb_primary"
+            android:textColor="@color/white" />
 
-    <TextView
-        android:id="@+id/tvPlanResult"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="Your study plan will appear here"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        android:gravity="center"
-        android:layout_marginTop="30dp" />
+        <LinearLayout
+            android:id="@+id/taskList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="24dp" />
 
-</LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/dashboard_card"
+            android:padding="20dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Study Time Calculator"
+                android:textSize="22sp"
+                android:textStyle="bold"
+                android:textColor="@color/sb_text"
+                android:layout_marginBottom="16dp" />
+
+            <EditText
+                android:id="@+id/etSubjects"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Number of subjects"
+                android:inputType="number"
+                android:layout_marginBottom="12dp" />
+
+            <EditText
+                android:id="@+id/etHours"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Available study hours"
+                android:inputType="numberDecimal"
+                android:layout_marginBottom="16dp" />
+
+            <Button
+                android:id="@+id/btnCreatePlan"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:text="Create Plan"
+                android:textAllCaps="false"
+                android:backgroundTint="@color/sb_primary"
+                android:textColor="@color/white" />
+
+            <TextView
+                android:id="@+id/tvPlanResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Your study plan will appear here."
+                android:textColor="@color/sb_text"
+                android:textSize="16sp"
+                android:gravity="center"
+                android:layout_marginTop="20dp" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>

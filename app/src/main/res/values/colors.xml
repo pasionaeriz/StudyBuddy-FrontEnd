@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <color name="sb_primary">#7446CE</color>
+    <color name="sb_purple">#A78BFA</color>
+    <color name="sb_lavender">#EDE5FF</color>
+    <color name="sb_background">#F8F7FC</color>
+    <color name="sb_text">#292438</color>
+
+    <color name="sb_surface">#FFFFFF</color>
+    <color name="sb_secondary_text">#81798E</color>
+    <color name="sb_border">#E9E4F0</color>
+
+    <color name="sb_dark_background">#15151D</color>
+    <color name="sb_dark_surface">#23232F</color>
+    <color name="sb_dark_text">#F4F1FA</color>
+    <color name="sb_dark_secondary">#B7B2C5</color>
+
+    <color name="sb_success">#39876B</color>
+    <color name="sb_warning">#D99A43</color>
+    <color name="sb_danger">#C94455</color>
+
 </resources>
