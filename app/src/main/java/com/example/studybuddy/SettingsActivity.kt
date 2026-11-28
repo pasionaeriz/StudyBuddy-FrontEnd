@@ -7,6 +7,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
+import android.view.View
 import android.widget.*
 import androidx.core.graphics.ColorUtils
 import org.json.JSONObject
@@ -14,17 +15,13 @@ import org.json.JSONObject
 class SettingsActivity : BaseActivity() {
 
     private lateinit var profileImage: ImageView
-
     private lateinit var editPhotoButton: Button
-
     private lateinit var removePhotoButton: Button
 
     private val photoRequestCode = 501
-
     private val editorRequestCode = 502
 
     override fun onCreate(savedInstanceState: Bundle?) {
-
         super.onCreate(savedInstanceState)
 
         heading(
@@ -33,22 +30,78 @@ class SettingsActivity : BaseActivity() {
         )
 
         showProfile()
-
+        showAccount()
         showColors()
-
         showAppearance()
-
         showDashboardSettings()
-
         showQuoteSettings()
-
         showReset()
 
-        AnimationHelper.enter(
-            content,
-            theme.animations
-        )
+        AnimationHelper.enter(content, theme.animations)
     }
+
+    // ACCOUNT MANAGEMENT
+
+    private fun showAccount() {
+
+        val card = card("My account")
+
+        val accountName = label(
+            AuthHelper.accountName(this),
+            22f,
+            true
+        )
+
+        add(card, accountName, 5)
+
+        add(
+            card,
+            label(
+                AuthHelper.accountDetails(this),
+                14f,
+                false,
+                theme.secondary
+            )
+        )
+
+        val guest = AuthHelper.isGuest(this)
+
+        add(
+            card,
+            label(
+                if (guest) {
+                    "You are currently using StudyBuddy as a guest."
+                } else {
+                    "You are signed in to StudyBuddy."
+                },
+                14f,
+                false,
+                theme.secondary
+            )
+        )
+
+        button(
+            card,
+            if (guest) {
+                "Sign in or create an account"
+            } else {
+                "Manage account"
+            }
+        ) {
+            openScreen("AccountActivity")
+        }
+
+        if (!guest) {
+
+            button(card, "Sign out", true) {
+                openScreen("AccountActivity")
+            }
+        }
+
+        add(content, card)
+    }
+
+    // PROFILE SETTINGS
 
     private fun showProfile() {
 
@@ -62,21 +115,13 @@ class SettingsActivity : BaseActivity() {
         )
 
         params.gravity = Gravity.CENTER_HORIZONTAL
-
         params.bottomMargin = dp(12)
 
-        card.addView(
-            profileImage,
-            params
-        )
+        card.addView(profileImage, params)
 
-        ProfileHelper.display(
-            this,
-            profileImage
-        )
+        ProfileHelper.display(this, profileImage)
 
         profileImage.setOnClickListener {
-
             showPhotoOptions()
         }
 
@@ -101,11 +146,7 @@ class SettingsActivity : BaseActivity() {
 
         add(card, profileDescription)
 
-        button(
-            card,
-            "Choose new picture"
-        ) {
-
+        button(card, "Choose new picture") {
             choosePhoto()
         }
 
@@ -114,7 +155,6 @@ class SettingsActivity : BaseActivity() {
             "Edit current picture",
             true
         ) {
-
             editCurrentPhoto()
         }
 
@@ -123,7 +163,6 @@ class SettingsActivity : BaseActivity() {
             "Remove picture",
             true
         ) {
-
             removePhoto()
         }
 
@@ -138,64 +177,37 @@ class SettingsActivity : BaseActivity() {
         val course = input(
             card,
             "Course or program",
-            storage.prefs.getString(
-                "course",
-                ""
-            ) ?: ""
+            storage.prefs.getString("course", "") ?: ""
         )
 
         val year = input(
             card,
             "Year level",
-            storage.prefs.getString(
-                "yearLevel",
-                ""
-            ) ?: ""
+            storage.prefs.getString("yearLevel", "") ?: ""
         )
 
         val buddy = input(
             card,
             "Companion name",
-            storage.prefs.getString(
-                "buddyName",
-                "Buddy"
-            ) ?: "Buddy"
+            storage.prefs.getString("buddyName", "Buddy") ?: "Buddy"
         )
 
         button(card, "Save profile") {
 
             val studentName = name.text.toString()
                 .trim()
-                .ifEmpty {
-                    "Student"
-                }
+                .ifEmpty { "Student" }
 
             storage.prefs.edit()
-
-                .putString(
-                    "profileName",
-                    studentName
-                )
-
-                .putString(
-                    "course",
-                    course.text.toString().trim()
-                )
-
-                .putString(
-                    "yearLevel",
-                    year.text.toString().trim()
-                )
-
+                .putString("profileName", studentName)
+                .putString("course", course.text.toString().trim())
+                .putString("yearLevel", year.text.toString().trim())
                 .putString(
                     "buddyName",
                     buddy.text.toString()
                         .trim()
-                        .ifEmpty {
-                            "Buddy"
-                        }
+                        .ifEmpty { "Buddy" }
                 )
-
                 .apply()
 
             profileName.text = studentName
@@ -206,11 +218,11 @@ class SettingsActivity : BaseActivity() {
         add(content, card)
     }
 
+    // PROFILE PICTURE OPTIONS
+
     private fun showPhotoOptions() {
 
-        val options = if (
-            ProfileHelper.hasPhoto(this)
-        ) {
+        val options = if (ProfileHelper.hasPhoto(this)) {
 
             arrayOf(
                 "Choose new picture",
@@ -220,15 +232,11 @@ class SettingsActivity : BaseActivity() {
 
         } else {
 
-            arrayOf(
-                "Choose new picture"
-            )
+            arrayOf("Choose new picture")
         }
 
         AlertDialog.Builder(this)
-
             .setTitle("Profile picture")
-
             .setItems(options) { _, position ->
 
                 when (options[position]) {
@@ -246,21 +254,15 @@ class SettingsActivity : BaseActivity() {
                     }
                 }
             }
-
             .setNegativeButton("Cancel", null)
-
             .show()
     }
 
     private fun choosePhoto() {
 
-        val intent = Intent(
-            Intent.ACTION_OPEN_DOCUMENT
-        )
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
 
-        intent.addCategory(
-            Intent.CATEGORY_OPENABLE
-        )
+        intent.addCategory(Intent.CATEGORY_OPENABLE)
 
         intent.type = "image/*"
 
@@ -277,9 +279,7 @@ class SettingsActivity : BaseActivity() {
     private fun editCurrentPhoto() {
 
         if (!ProfileHelper.hasPhoto(this)) {
-
             toast("Choose a profile picture first")
-
             return
         }
 
@@ -297,26 +297,16 @@ class SettingsActivity : BaseActivity() {
     private fun removePhoto() {
 
         if (!ProfileHelper.hasPhoto(this)) {
-
             return
         }
 
         AlertDialog.Builder(this)
-
             .setTitle("Remove profile picture?")
-
             .setMessage(
                 "Your profile will use the default icon."
             )
-
-            .setNegativeButton(
-                "Cancel",
-                null
-            )
-
-            .setPositiveButton(
-                "Remove"
-            ) { _, _ ->
+            .setNegativeButton("Cancel", null)
+            .setPositiveButton("Remove") { _, _ ->
 
                 ProfileHelper.remove(this)
 
@@ -324,38 +314,23 @@ class SettingsActivity : BaseActivity() {
 
                 toast("Profile picture removed")
             }
-
             .show()
     }
 
     private fun updatePhotoButtons() {
 
-        val hasPhoto =
-            ProfileHelper.hasPhoto(this)
+        val hasPhoto = ProfileHelper.hasPhoto(this)
 
         editPhotoButton.visibility =
-
-            if (hasPhoto) {
-                android.view.View.VISIBLE
-            } else {
-                android.view.View.GONE
-            }
+            if (hasPhoto) View.VISIBLE else View.GONE
 
         removePhotoButton.visibility =
-
-            if (hasPhoto) {
-                android.view.View.VISIBLE
-            } else {
-                android.view.View.GONE
-            }
+            if (hasPhoto) View.VISIBLE else View.GONE
     }
 
     private fun refreshProfilePicture() {
 
-        ProfileHelper.display(
-            this,
-            profileImage
-        )
+        ProfileHelper.display(this, profileImage)
 
         updatePhotoButtons()
 
@@ -415,6 +390,8 @@ class SettingsActivity : BaseActivity() {
         }
     }
 
+    // ACCENT COLORS
+
     private fun showColors() {
 
         val card = card("Accent color")
@@ -430,21 +407,13 @@ class SettingsActivity : BaseActivity() {
         )
 
         val colors = listOf(
-
             "Lavender" to "#7446CE",
-
             "Ocean" to "#3478D4",
-
             "Sage" to "#39876B",
-
             "Pink" to "#D15D89",
-
             "Peach" to "#D77C49",
-
             "Cherry" to "#C94455",
-
             "Midnight" to "#475569",
-
             "Teal" to "#0D9488"
         )
 
@@ -452,8 +421,7 @@ class SettingsActivity : BaseActivity() {
 
             val row = LinearLayout(this)
 
-            row.orientation =
-                LinearLayout.HORIZONTAL
+            row.orientation = LinearLayout.HORIZONTAL
 
             for ((name, hex) in group) {
 
@@ -461,13 +429,12 @@ class SettingsActivity : BaseActivity() {
 
                 val item = Button(this)
 
-                item.text = if (
-                    theme.accent == color
-                ) {
-                    "$name ✓"
-                } else {
-                    name
-                }
+                item.text =
+                    if (theme.accent == color) {
+                        "$name ✓"
+                    } else {
+                        name
+                    }
 
                 item.isAllCaps = false
 
@@ -486,7 +453,6 @@ class SettingsActivity : BaseActivity() {
                 )
 
                 item.setTextColor(
-
                     if (contrast >= 4.5) {
                         Color.WHITE
                     } else {
@@ -495,7 +461,6 @@ class SettingsActivity : BaseActivity() {
                 )
 
                 item.setOnClickListener {
-
                     applyColor(color)
                 }
 
@@ -512,10 +477,7 @@ class SettingsActivity : BaseActivity() {
                     dp(4)
                 )
 
-                row.addView(
-                    item,
-                    params
-                )
+                row.addView(item, params)
             }
 
             add(card, row, 4)
@@ -539,15 +501,12 @@ class SettingsActivity : BaseActivity() {
                 )
             ) {
 
-                custom.error =
-                    "Enter a valid HEX color"
+                custom.error = "Enter a valid HEX color"
 
                 return@button
             }
 
-            applyColor(
-                Color.parseColor(value)
-            )
+            applyColor(Color.parseColor(value))
         }
 
         add(content, card)
@@ -556,16 +515,13 @@ class SettingsActivity : BaseActivity() {
     private fun applyColor(color: Int) {
 
         storage.prefs.edit()
-
-            .putInt(
-                "accent",
-                color
-            )
-
+            .putInt("accent", color)
             .apply()
 
         recreate()
     }
+
+    // APPEARANCE SETTINGS
 
     private fun showAppearance() {
 
@@ -575,11 +531,7 @@ class SettingsActivity : BaseActivity() {
             card,
             "Appearance",
             "appearance",
-            arrayOf(
-                "Light",
-                "Dark",
-                "System"
-            ),
+            arrayOf("Light", "Dark", "System"),
             "Light"
         )
 
@@ -587,10 +539,7 @@ class SettingsActivity : BaseActivity() {
             card,
             "Theme style",
             "themeStyle",
-            arrayOf(
-                "Gradient",
-                "Solid"
-            ),
+            arrayOf("Gradient", "Solid"),
             "Gradient"
         )
 
@@ -598,11 +547,7 @@ class SettingsActivity : BaseActivity() {
             card,
             "Font size",
             "fontSize",
-            arrayOf(
-                "Small",
-                "Normal",
-                "Large"
-            ),
+            arrayOf("Small", "Normal", "Large"),
             "Normal"
         )
 
@@ -621,7 +566,6 @@ class SettingsActivity : BaseActivity() {
         )
 
         button(card, "Apply appearance") {
-
             recreate()
         }
 
@@ -637,10 +581,8 @@ class SettingsActivity : BaseActivity() {
     ) {
 
         val selected =
-            storage.prefs.getString(
-                key,
-                default
-            ) ?: default
+            storage.prefs.getString(key, default)
+                ?: default
 
         button(
             parent,
@@ -649,36 +591,21 @@ class SettingsActivity : BaseActivity() {
         ) {
 
             AlertDialog.Builder(this)
-
                 .setTitle(title)
-
                 .setSingleChoiceItems(
-
                     values,
-
                     values.indexOf(selected)
-
                 ) { dialog, which ->
 
                     storage.prefs.edit()
-
-                        .putString(
-                            key,
-                            values[which]
-                        )
-
+                        .putString(key, values[which])
                         .apply()
 
                     dialog.dismiss()
 
                     recreate()
                 }
-
-                .setNegativeButton(
-                    "Cancel",
-                    null
-                )
-
+                .setNegativeButton("Cancel", null)
                 .show()
         }
     }
@@ -694,9 +621,7 @@ class SettingsActivity : BaseActivity() {
 
         check.text = title
 
-        check.setTextColor(
-            theme.text
-        )
+        check.setTextColor(theme.text)
 
         check.buttonTintList =
             ColorStateList.valueOf(
@@ -704,69 +629,44 @@ class SettingsActivity : BaseActivity() {
             )
 
         check.isChecked =
-            storage.prefs.getBoolean(
-                key,
-                default
-            )
+            storage.prefs.getBoolean(key, default)
 
-        check.setOnCheckedChangeListener {
-                _, checked ->
+        check.setOnCheckedChangeListener { _, checked ->
 
             storage.prefs.edit()
-
-                .putBoolean(
-                    key,
-                    checked
-                )
-
+                .putBoolean(key, checked)
                 .apply()
         }
 
         add(parent, check, 4)
     }
 
+    // DASHBOARD CUSTOMIZATION
+
     private fun showDashboardSettings() {
 
-        val card = card(
-            "Customize dashboard"
-        )
+        val card = card("Customize dashboard")
 
         val names = linkedMapOf(
-
-            "quote" to
-                    "Daily motivational quote",
-
-            "buddy" to
-                    "Study companion",
-
-            "recommended" to
-                    "Recommended tasks",
-
-            "workload" to
-                    "Workload warnings"
+            "quote" to "Daily motivational quote",
+            "buddy" to "Study companion",
+            "recommended" to "Recommended tasks",
+            "workload" to "Workload warnings"
         )
 
         val order = (
-
                 storage.prefs.getString(
                     "dashboardOrder",
                     "quote,buddy,recommended,workload"
                 ) ?: "quote,buddy,recommended,workload"
-
                 ).split(",")
-
-            .filter {
-                it in names.keys
-            }
-
+            .filter { it in names.keys }
             .distinct()
-
             .toMutableList()
 
         for (key in names.keys) {
 
             if (key !in order) {
-
                 order.add(key)
             }
         }
@@ -795,12 +695,10 @@ class SettingsActivity : BaseActivity() {
                     order[index] = previous
 
                     storage.prefs.edit()
-
                         .putString(
                             "dashboardOrder",
                             order.joinToString(",")
                         )
-
                         .apply()
 
                     recreate()
@@ -810,6 +708,8 @@ class SettingsActivity : BaseActivity() {
 
         add(content, card)
     }
+
+    // MOTIVATIONAL QUOTES
 
     private fun showQuoteSettings() {
 
@@ -841,10 +741,7 @@ class SettingsActivity : BaseActivity() {
 
             storage.add(
                 "quotes",
-                JSONObject().put(
-                    "text",
-                    quote
-                )
+                JSONObject().put("text", quote)
             )
 
             toast("Quote saved")
@@ -872,10 +769,7 @@ class SettingsActivity : BaseActivity() {
 
                 quotes.remove(quote)
 
-                storage.save(
-                    "quotes",
-                    quotes
-                )
+                storage.save("quotes", quotes)
 
                 recreate()
             }
@@ -884,11 +778,11 @@ class SettingsActivity : BaseActivity() {
         add(content, card)
     }
 
+    // RESET APPEARANCE
+
     private fun showReset() {
 
-        val card = card(
-            "Reset appearance"
-        )
+        val card = card("Reset appearance")
 
         button(
             card,
@@ -897,43 +791,24 @@ class SettingsActivity : BaseActivity() {
         ) {
 
             AlertDialog.Builder(this)
-
-                .setTitle(
-                    "Reset appearance?"
-                )
-
+                .setTitle("Reset appearance?")
                 .setMessage(
                     "Your profile picture and study records will remain saved."
                 )
-
-                .setNegativeButton(
-                    "Cancel",
-                    null
-                )
-
-                .setPositiveButton(
-                    "Reset"
-                ) { _, _ ->
+                .setNegativeButton("Cancel", null)
+                .setPositiveButton("Reset") { _, _ ->
 
                     storage.prefs.edit()
-
                         .remove("accent")
-
                         .remove("appearance")
-
                         .remove("themeStyle")
-
                         .remove("fontSize")
-
                         .remove("animations")
-
                         .remove("compactLayout")
-
                         .apply()
 
                     recreate()
                 }
-
                 .show()
         }
 
